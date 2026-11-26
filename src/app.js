@@ -25,6 +25,19 @@ const app = express();
 // so req.ip / secure cookies behave correctly behind SSL termination.
 app.set('trust proxy', 1);
 
+// In Production, behind the custom domain (auth.sastranidhi.org), Catalyst's
+// gateway does not tell us the visitor came over HTTPS, so req.secure is
+// false and express-session silently drops the Secure session cookie: logins
+// succeed but never stick. The gateway itself redirects every plain-HTTP
+// request to HTTPS before it reaches us, so in production every request we
+// see did arrive over HTTPS; say so before the session middleware runs.
+if (env.nodeEnv === 'production') {
+  app.use((req, res, next) => {
+    req.headers['x-forwarded-proto'] = 'https';
+    next();
+  });
+}
+
 app.use(helmet());
 
 app.use(
