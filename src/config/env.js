@@ -106,6 +106,22 @@ const env = {
   // returnTo values are allowed to point at — see utils/returnTo.js.
   frontendBaseUrl: process.env.FRONTEND_BASE_URL || 'http://localhost:5173',
 
+  // Extra origins (besides frontendBaseUrl) that returnTo may send the
+  // browser to after login, e.g. the Academy SSO bridge
+  // (https://sso.sastranidhi.org). Exact origins only, comma-separated.
+  returnToAllowedOrigins: (process.env.RETURN_TO_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+
+  // Optional -- the cookie the Academy (TrainerCentral) SSO bridge reads;
+  // see services/academySsoCookie.js. Nothing is set while the secret is empty.
+  academySso: {
+    jwtSecret: process.env.ACADEMY_SSO_JWT_SECRET || null,
+    cookieName: process.env.ACADEMY_SSO_COOKIE_NAME || 'token',
+    cookieDomain: process.env.ACADEMY_SSO_COOKIE_DOMAIN || null,
+  },
+
   // Optional -- if EMAIL_TRANSPORT is unset or 'console', verification
   // codes and reset links are logged instead of sent (see
   // services/emailService.js). Set to 'smtp' + the SMTP_* vars for a real

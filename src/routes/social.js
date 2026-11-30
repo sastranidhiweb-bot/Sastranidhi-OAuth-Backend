@@ -19,6 +19,7 @@ const stateToken = require('../utils/stateToken');
 const sessionModel = require('../models/sessionModel');
 const auditLogModel = require('../models/auditLogModel');
 const { sanitizeReturnTo } = require('../utils/returnTo');
+const academySsoCookie = require('../services/academySsoCookie');
 
 const router = express.Router();
 
@@ -64,6 +65,8 @@ function completeSocialLogin(provider) {
         userAgent: req.headers['user-agent'],
         metadata: { via: provider },
       });
+
+      academySsoCookie.issue(res, req.user);
 
       // No pending returnTo (e.g. "Continue with Google" clicked directly
       // on the portal's login page, no child-app request in flight) —
