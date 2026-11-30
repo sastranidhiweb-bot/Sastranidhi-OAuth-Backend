@@ -29,13 +29,27 @@ function isSafeReturnTo(value) {
     return true;
   }
 
+  let origin;
   try {
-    const url = new URL(value);
-    const trusted = new URL(env.frontendBaseUrl);
-    return url.origin === trusted.origin;
+    origin = new URL(value).origin;
   } catch {
     return false;
   }
+  return trustedOrigins().includes(origin);
+}
+
+// 3. Also any origin listed in RETURN_TO_ALLOWED_ORIGINS (e.g. the Academy
+//    SSO bridge), compared exactly. Entries that aren't valid URLs are ignored.
+function trustedOrigins() {
+  return [env.frontendBaseUrl, ...env.returnToAllowedOrigins]
+    .map((entry) => {
+      try {
+        return new URL(entry).origin;
+      } catch {
+        return null;
+      }
+    })
+    .filter((origin) => origin && origin !== 'null');
 }
 
 /** Returns the value if safe, otherwise `fallback` (default: null). */

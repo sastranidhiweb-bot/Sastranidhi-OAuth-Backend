@@ -17,6 +17,8 @@ const userModel = require('../models/userModel');
 const sessionModel = require('../models/sessionModel');
 const mfaRecoveryCodeModel = require('../models/mfaRecoveryCodeModel');
 const auditLogModel = require('../models/auditLogModel');
+const academySsoCookie = require('../services/academySsoCookie');
+const { sanitizeReturnTo } = require('../utils/returnTo');
 
 const router = express.Router();
 
@@ -186,8 +188,9 @@ router.post(
         metadata: { via: 'mfa' },
       });
 
-      const returnTo =
-        typeof decoded.returnTo === 'string' && decoded.returnTo.startsWith('/') ? decoded.returnTo : null;
+      // Same rules as POST /auth/login, so an Academy returnTo survives MFA too.
+      const returnTo = sanitizeReturnTo(decoded.returnTo);
+      academySsoCookie.issue(res, user);
       res.json({ user: userModel.toPublic(user), returnTo });
     });
   })

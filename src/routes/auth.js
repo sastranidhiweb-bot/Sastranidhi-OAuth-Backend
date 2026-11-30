@@ -17,6 +17,7 @@ const requireAccessToken = require('../middleware/requireAccessToken');
 const { sanitizeReturnTo } = require('../utils/returnTo');
 const verificationService = require('../services/verificationService');
 const passwordResetService = require('../services/passwordResetService');
+const academySsoCookie = require('../services/academySsoCookie');
 
 const router = express.Router();
 
@@ -210,6 +211,7 @@ router.post('/login', authRateLimiter, (req, res, next) => {
         expiresAt: new Date(Date.now() + env.session.maxAgeMs),
       });
 
+      academySsoCookie.issue(res, user);
       res.json({ user: userModel.toPublic(user), returnTo: safeReturnTo });
     });
   })(req, res, next);
@@ -260,12 +262,21 @@ router.get('/login-page', (req, res) => {
 });
 
 // ------------------------------------------------------------------
-// GET /auth/session — is there a live SSO session right now?
+// GET /auth/session[?returnTo=...] — is there a live SSO session right now?
+//
+// The website calls this on every page load, so it's also where the
+// Academy cookie is refreshed (or cleared once the session is gone).
+// returnTo, if given, comes back sanitized: the login page uses it to send
+// an already-signed-in visitor straight on (e.g. back to the Academy SSO
+// bridge) without trusting the raw query string itself.
 // ------------------------------------------------------------------
 router.get('/session', (req, res) => {
+  const returnTo = sanitizeReturnTo(req.query.returnTo);
   if (req.isAuthenticated && req.isAuthenticated()) {
-    return res.json({ authenticated: true, user: userModel.toPublic(req.user) });
+    academySsoCookie.issue(res, req.user);
+    return res.json({ authenticated: true, user: userModel.toPublic(req.user), returnTo });
   }
+  academySsoCookie.clear(res);
   res.json({ authenticated: false });
 });
 
@@ -298,6 +309,7 @@ router.post(
     req.logout(() => {
       req.session.destroy(() => {
         res.clearCookie(env.session.cookieName);
+        academySsoCookie.clear(res);
         res.json({ message: 'Logged out' });
       });
     });
