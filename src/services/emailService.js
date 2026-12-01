@@ -23,6 +23,7 @@
 
 const logger = require('../config/logger');
 const env = require('../config/env');
+const ApiError = require('../utils/ApiError');
 
 async function sendConsole({ to, subject, text }) {
   logger.info('[emailService] DEV MODE — email not actually sent, logging instead', {
@@ -63,11 +64,43 @@ async function sendSmtp({ to, subject, text }) {
   await smtpTransporter.sendMail({ from: env.email.from, to, subject, text });
 }
 
+// A short, non-secret reason for a failed send: nodemailer's error code
+// (EAUTH = login refused, ECONNECTION / ETIMEDOUT / ESOCKET = can't reach
+// the mail server, EENVELOPE = address refused) or the SMTP reply code.
+// Returned to the caller so a failure can be diagnosed without server
+// logs; the full error (never the password) goes to the log only.
+function failureReason(err) {
+  if (err.code) return err.code;
+  if (err.responseCode) return `SMTP_${err.responseCode}`;
+  if (/requires/.test(err.message || '')) return 'NOT_CONFIGURED';
+  return 'UNKNOWN';
+}
+
 async function send({ to, subject, text }) {
-  if (env.email.transport === 'smtp') {
-    return sendSmtp({ to, subject, text });
+  if (env.email.transport !== 'smtp') {
+    return sendConsole({ to, subject, text });
   }
-  return sendConsole({ to, subject, text });
+  try {
+    return await sendSmtp({ to, subject, text });
+  } catch (err) {
+    const reason = failureReason(err);
+    logger.error('[emailService] SMTP send failed', {
+      reason,
+      message: err.message,
+      response: err.response,
+      host: env.email.smtp.host,
+      port: env.email.smtp.port,
+      secure: env.email.smtp.secure,
+    });
+    // A new transporter next time, in case the old one is stuck in a bad state.
+    smtpTransporter = null;
+    throw new ApiError(
+      502,
+      'email_send_failed',
+      'We couldn’t send the email right now. Please try again in a few minutes.',
+      { reason }
+    );
+  }
 }
 
 module.exports = { send };
