@@ -14,7 +14,9 @@ const REQUIRED_IN_ALL_ENVS = [
 ];
 
 function requireEnv() {
-  const missing = REQUIRED_IN_ALL_ENVS.filter((key) => !process.env[key]);
+  const missing = REQUIRED_IN_ALL_ENVS.filter(
+    (key) => !process.env[key] && !(key === 'PORT' && process.env.X_ZOHO_CATALYST_LISTEN_PORT)
+  );
 
   if (missing.length > 0) {
     // eslint-disable-next-line no-console
@@ -30,7 +32,7 @@ requireEnv();
 
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
-  port: parseInt(process.env.PORT, 10),
+  port: parseInt(process.env.X_ZOHO_CATALYST_LISTEN_PORT || process.env.PORT, 10),
   issuer: process.env.ISSUER,
   allowedOrigins: (process.env.ALLOWED_ORIGINS || '')
     .split(',')
@@ -79,10 +81,6 @@ const env = {
     clientSecret: process.env.MICROSOFT_CLIENT_SECRET || null,
     callbackUrl: process.env.MICROSOFT_CALLBACK_URL || null,
     tenant: process.env.MICROSOFT_TENANT || 'common',
-  },
-  edmingle: {
-    ssoSecret: process.env.EDMINGLE_SSO_SECRET || null,
-    lmsUrl: process.env.EDMINGLE_LMS_URL || null,
   },
 
   mfa: {

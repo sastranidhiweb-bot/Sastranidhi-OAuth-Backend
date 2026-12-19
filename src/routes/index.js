@@ -10,14 +10,13 @@ const mfaRoutes = require('./mfa');
 const oauthRoutes = require('./oauth');
 const oidcRoutes = require('./oidc');
 const adminRoutes = require('./admin');
-const edmingleSsoRoutes = require('./edmingleSso');
 
 const router = express.Router();
 
 router.use('/health', healthRoutes);
+router.use('/api/health', healthRoutes); // alias, same convention as the other apps
 router.use('/auth', authRoutes);
 router.use('/auth', socialRoutes);
-router.use('/auth', edmingleSsoRoutes);
 router.use('/auth/mfa', mfaRoutes);
 router.use('/oauth', oauthRoutes);
 // oidcRoutes defines its own full paths (including the fixed

@@ -19,7 +19,12 @@ passport.use(
     { usernameField: 'email', passwordField: 'password', passReqToCallback: true },
     async (req, email, password, done) => {
       try {
-        const user = await userModel.findByEmail(email);
+        // The "email" field also accepts the account's username.
+        const id = typeof email === 'string' ? email.trim() : email;
+        const user =
+          typeof id === 'string' && !id.includes('@')
+            ? await userModel.findByUsername(id)
+            : await userModel.findByEmail(id);
 
         if (!user) {
           await auditLogModel.record({

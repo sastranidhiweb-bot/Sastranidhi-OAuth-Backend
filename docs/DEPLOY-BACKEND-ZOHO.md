@@ -50,7 +50,7 @@ EMAIL_TRANSPORT=smtp                     # 'console' only logs codes/links
 SMTP_HOST=...  SMTP_PORT=587  SMTP_USER=...  SMTP_PASSWORD=...
 ```
 
-Do **not** set `PORT`. Add the Google/Microsoft/Edmingle variables only if you use them
+Do **not** set `PORT`. Add the Google/Microsoft variables only if you use them
 (see `.env.example`). `ISSUER` must match the final AppSail URL — on first deploy you
 only learn the URL after creating the AppSail, so deploy once, then fix `ISSUER` /
 `GOOGLE_CALLBACK_URL` etc. in the AppSail console (*Configuration → Environment

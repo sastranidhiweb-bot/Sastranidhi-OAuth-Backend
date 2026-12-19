@@ -24,20 +24,26 @@ app.set('trust proxy', 1);
 
 app.use(helmet());
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow same-origin/non-browser requests (no Origin header) and
-      // anything explicitly listed in ALLOWED_ORIGINS.
-      if (!origin || env.allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      logger.warn('Blocked CORS request', { origin });
-      return callback(new Error('Not allowed by CORS'));
-    },
-    credentials: true,
-  })
-);
+// Zoho Catalyst AppSail adds its own CORS headers (configured in the console),
+// so the app must not add a second set there: browsers reject duplicates.
+// Off on Catalyst unless ENABLE_BACKEND_CORS=true; always on elsewhere.
+const onCatalyst = Boolean(process.env.X_ZOHO_CATALYST_LISTEN_PORT);
+if (!onCatalyst || process.env.ENABLE_BACKEND_CORS === 'true') {
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        // Allow same-origin/non-browser requests (no Origin header) and
+        // anything explicitly listed in ALLOWED_ORIGINS.
+        if (!origin || env.allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        logger.warn('Blocked CORS request', { origin });
+        return callback(new Error('Not allowed by CORS'));
+      },
+      credentials: true,
+    })
+  );
+}
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
