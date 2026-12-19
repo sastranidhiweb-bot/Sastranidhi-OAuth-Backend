@@ -41,7 +41,7 @@ and wasn't verified.
 ## What's implemented so far
 
 - Express app with security middleware (helmet, CORS allow-list, rate
-  limiting), Redis-backed SSO session, MongoDB (Mongoose) connection, Winston
+  limiting), MongoDB-backed SSO session, MongoDB (Mongoose) connection, Winston
   logging, health checks.
 - MongoDB collections (`src/db/schemas.js`): `users`, `applications`,
   `oauth_clients`, `roles` (each role stores its permission codes),
@@ -51,7 +51,7 @@ and wasn't verified.
   MySQL; the collections keep the old table and column names.
 - Passport local strategy (bcrypt, account locking after 5 failed logins).
 - OAuth2 Authorization Code flow (`GET /oauth/authorize`, `POST
-  /oauth/token`, `POST /oauth/revoke`) with Redis-stored single-use codes,
+  /oauth/token`, `POST /oauth/revoke`) with MongoDB-stored single-use codes,
   optional PKCE (S256), and refresh token rotation.
 - Full OpenID Connect layer: discovery document, JWKS, `/userinfo`, and
   `id_token`s — all signed **RS256** with a real RSA keypair, so any child
@@ -75,8 +75,7 @@ and wasn't verified.
 
 ## Prerequisites
 
-- Node.js 18+, a MongoDB database (local or MongoDB Atlas), a running Redis
-  instance (for local development: `docker run -d -p 6379:6379 redis:7`).
+- Node.js 18+, a MongoDB database (local or MongoDB Atlas).
 
 ## Setup
 
@@ -88,7 +87,6 @@ cp .env.example .env
 Edit `.env`:
 - `MONGODB_URI` — your MongoDB connection string; the database name is the
   path after the host (e.g. `.../sastranidhi-outh?...`)
-- `REDIS_*` — match your Redis
 - `SESSION_SECRET` — any long random string
 - `ISSUER` — see note below
 
@@ -135,7 +133,6 @@ in the database and cannot be retrieved again.**
 ```bash
 curl http://localhost:4000/health
 curl http://localhost:4000/health/db
-curl http://localhost:4000/health/redis
 ```
 
 ### OIDC discovery + JWKS
@@ -382,7 +379,6 @@ To test for real:
 | `ALLOWED_ORIGINS` | Comma-separated CORS allow-list |
 | `MONGODB_URI` | MongoDB connection string, including the database name |
 | `MONGODB_POOL_MAX` | Optional, max MongoDB connections (default 10) |
-| `REDIS_*` | Redis connection details |
 | `SESSION_SECRET`, `SESSION_COOKIE_*` | Express session (SSO session) config |
 | `JWT_PRIVATE_KEY_PATH` / `JWT_PUBLIC_KEY_PATH` | RSA keypair paths (see `scripts/generate-keys.js`) |
 | `JWT_KEY_ID` | `kid` used in both the JWT header and the JWKS entry |
@@ -432,7 +428,7 @@ support RFC 6749 §6 scope inheritance on refresh).
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/health`, `/health/db`, `/health/redis` | Liveness / readiness |
+| GET | `/health`, `/health/db` | Liveness / readiness |
 | POST | `/auth/register` | Create a user |
 | POST | `/auth/login` | Passport local login, establishes SSO session |
 | GET | `/auth/login-page` | Placeholder server-rendered login form — **replace with the real React login UI later** |
@@ -454,7 +450,7 @@ support RFC 6749 §6 scope inheritance on refresh).
 | POST/DELETE | `/admin/roles/:id/permissions[/:code]` | Assign/remove permissions on a role |
 | GET | `/admin/permissions` | Reference list of all permissions |
 | GET | `/admin/sessions` | List active SSO sessions — requires `sessions.manage` |
-| DELETE | `/admin/sessions/:sessionId` | Force logout (kills the Redis session + its `user_sessions` record) |
+| DELETE | `/admin/sessions/:sessionId` | Force logout (kills the live session + its `user_sessions` record) |
 | GET | `/admin/audit-logs` | Paginated, filterable audit trail — requires `audit.view` |
 | GET | `/auth/google`, `/auth/microsoft` | Start social login — 501 if that provider isn't configured |
 | GET | `/auth/google/callback`, `/auth/microsoft/callback` | Provider redirects back here; establishes the SSO session |
@@ -473,7 +469,7 @@ table for it.
 ## npm packages
 
 `express`, `helmet`, `cors`, `cookie-parser`, `express-session`,
-`connect-redis`, `express-rate-limit`, `mongoose`, `ioredis`, `dotenv`,
+`express-rate-limit`, `mongoose`, `dotenv`,
 `winston`, `uuid`, `bcrypt`, `jsonwebtoken`, `passport`, `passport-local`,
 `passport-google-oauth20`, `passport-oauth2` (used directly, hand-configured
 for Microsoft's v2.0 endpoints — see design notes). RS256 signing, JWK

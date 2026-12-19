@@ -167,7 +167,7 @@ router.post(
 );
 
 // ------------------------------------------------------------------
-// POST /auth/login  — establishes the Redis-backed SSO session
+// POST /auth/login  — establishes the SSO session (stored in MongoDB)
 // ------------------------------------------------------------------
 router.post('/login', authRateLimiter, (req, res, next) => {
   passport.authenticate('local', (err, user, info) => {

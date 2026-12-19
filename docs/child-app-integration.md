@@ -60,7 +60,7 @@ ${ISSUER}/oauth/authorize
 **Silent SSO**: if the user already has a live session from logging into
 another child app (or the IdP directly), `/oauth/authorize` redirects
 straight back with a `code` — no login screen. This is the whole point of
-the shared Redis-backed session; nothing extra is needed on the child
+the shared MongoDB-backed session; nothing extra is needed on the child
 app's side to get this for free.
 
 ## 3. Callback: exchange the code for tokens
@@ -158,7 +158,7 @@ POST ${ISSUER}/auth/logout
 
 (with the SSO cookie attached, i.e. `credentials: 'include'` if calling
 via `fetch` from the browser, or a full-page redirect). This destroys the
-Redis session and — with `?everywhere=true` — revokes every refresh token
+session and — with `?everywhere=true` — revokes every refresh token
 for that user across all four apps in one call
 (`refreshTokenModel.revokeAllForUser`, wired into `POST /auth/logout` on
 the IdP). Without this step, a user who "logs out" of only Paripraśna
@@ -184,3 +184,26 @@ Paripraśna's own logged-out page afterward.
   *recommendation* here, not yet wired into any child app's actual
   logout button — that's Paripraśna-side (or the other apps') work once
   they adopt this guide, not something this module changes on the IdP.
+
+
+## 8. Apps wired up so far
+
+All three use Authorization Code + PKCE with the client secret held server-side, verify IdP tokens
+through `/oidc/jwks`, and start logout at the portal's `/logout?returnTo=<app url>`, which ends the
+shared session and revokes every refresh token (`POST /auth/logout?everywhere=true`).
+
+| App | Client id | Redirect URI to register | Login entry | Notes |
+|---|---|---|---|---|
+| Paripraśna | `PARIPRASHNA` | `https://<api>/api/auth/callback` | `GET /api/auth/login` | Uses the IdP access token directly; tokens reach the SPA in the URL fragment. |
+| Svādhyāya | `SVADHYA` | `https://<api>/api/auth/sso/callback` | `GET /api/auth/sso/login` | Links by verified email, then issues its own app tokens. |
+| Viśleṣaka | `VISLESAKA` | `https://<api>/api/v1/auth/sso/callback` | `GET /api/v1/auth/sso/login` | Links by verified email, then issues its own app tokens. |
+
+Register each (run `npm run db:seed` first so the `SVADHYA` / `VISLESAKA` applications exist):
+
+```bash
+node scripts/create-client.js --app SVADHYA   --redirect-uris "https://<api>/api/auth/sso/callback,http://localhost:5000/api/auth/sso/callback"
+node scripts/create-client.js --app VISLESAKA --redirect-uris "https://<api>/api/v1/auth/sso/callback,http://localhost:4000/api/v1/auth/sso/callback"
+```
+
+Sessions, authorization codes and the access-token blacklist now live in MongoDB (`kv_entries`,
+TTL-indexed; run `npm run db:migrate` once to create the index). Redis is no longer used.

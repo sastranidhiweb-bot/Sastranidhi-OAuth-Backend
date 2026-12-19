@@ -122,7 +122,7 @@ userRoleSchema.index({ user_id: 1, role_id: 1, application_id: 1 }, { unique: tr
 userRoleSchema.index({ role_id: 1 });
 
 // ------------------------------------------------------------------
-// user_sessions (mirrors the active Redis SSO session for admin visibility)
+// user_sessions (mirrors the active SSO session for admin visibility)
 // ------------------------------------------------------------------
 const userSessionSchema = new Schema(
   {
@@ -233,6 +233,21 @@ const passwordResetSchema = new Schema(
 passwordResetSchema.index({ user_id: 1 });
 passwordResetSchema.index({ token_hash: 1 });
 
+// ------------------------------------------------------------------
+// kv_entries (short-lived key/value data with expiry: SSO sessions,
+// authorization codes, access-token blacklist; see services/kvStore.js)
+// ------------------------------------------------------------------
+const kvEntrySchema = new Schema(
+  {
+    _id: { type: String },
+    value: { type: String, required: true }, // JSON text
+    expires_at: { type: Date, required: true },
+  },
+  { collection: 'kv_entries', versionKey: false }
+);
+// MongoDB deletes the document once expires_at has passed (sweeps about once a minute).
+kvEntrySchema.index({ expires_at: 1 }, { expireAfterSeconds: 0 });
+
 module.exports = {
   CASE_INSENSITIVE,
   User: mongoose.model('User', userSchema),
@@ -248,4 +263,5 @@ module.exports = {
   MfaRecoveryCode: mongoose.model('MfaRecoveryCode', mfaRecoveryCodeSchema),
   EmailVerification: mongoose.model('EmailVerification', emailVerificationSchema),
   PasswordReset: mongoose.model('PasswordReset', passwordResetSchema),
+  KvEntry: mongoose.model('KvEntry', kvEntrySchema),
 };

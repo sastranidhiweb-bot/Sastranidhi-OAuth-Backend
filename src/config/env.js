@@ -10,8 +10,6 @@ const REQUIRED_IN_ALL_ENVS = [
   'PORT',
   'ISSUER',
   'MONGODB_URI',
-  'REDIS_HOST',
-  'REDIS_PORT',
   'SESSION_SECRET',
 ];
 
@@ -43,13 +41,6 @@ const env = {
   mongo: {
     uri: process.env.MONGODB_URI,
     poolMax: parseInt(process.env.MONGODB_POOL_MAX || '10', 10),
-  },
-
-  redis: {
-    host: process.env.REDIS_HOST,
-    port: parseInt(process.env.REDIS_PORT, 10),
-    password: process.env.REDIS_PASSWORD || undefined,
-    db: parseInt(process.env.REDIS_DB || '0', 10),
   },
 
   session: {

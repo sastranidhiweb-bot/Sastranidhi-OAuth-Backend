@@ -5,7 +5,7 @@ const ms = require('../utils/ms');
 
 const env = require('../config/env');
 const keys = require('../config/keys');
-const { redisClient } = require('../config/redis');
+const kvStore = require('./kvStore');
 const userRoleModel = require('../models/userRoleModel');
 const refreshTokenModel = require('../models/refreshTokenModel');
 const { generateOpaqueToken } = require('../utils/crypto');
@@ -94,7 +94,7 @@ async function verifyAccessToken(token) {
     issuer: env.issuer,
   });
 
-  const blacklisted = await redisClient.get(`${BLACKLIST_PREFIX}${decoded.jti}`);
+  const blacklisted = await kvStore.get(`${BLACKLIST_PREFIX}${decoded.jti}`);
   if (blacklisted) {
     const err = new Error('Token has been revoked');
     err.code = 'TOKEN_REVOKED';
@@ -104,11 +104,11 @@ async function verifyAccessToken(token) {
   return decoded;
 }
 
-/** Adds an access token's jti to the Redis blacklist until its natural expiry (used by /oauth/revoke and logout). */
+/** Adds an access token's jti to the blacklist until its natural expiry (used by /oauth/revoke and logout). */
 async function blacklistAccessToken(decodedToken) {
   const secondsRemaining = decodedToken.exp - Math.floor(Date.now() / 1000);
   if (secondsRemaining <= 0) return;
-  await redisClient.set(`${BLACKLIST_PREFIX}${decodedToken.jti}`, '1', 'EX', secondsRemaining);
+  await kvStore.set(`${BLACKLIST_PREFIX}${decodedToken.jti}`, '1', secondsRemaining);
 }
 
 module.exports = {

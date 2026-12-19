@@ -12,6 +12,8 @@ const applications = [
   { code: 'EBOOK_LIBRARY', name: 'Vedic Digital Library', base_url: 'https://www.ebook-lib.sastranidhi.org' },
   { code: 'PARIPRASHNA', name: 'Paripraśna', base_url: 'https://pariprashna.sastranidhi.org' },
   { code: 'LMS', name: 'IKS-LMS', base_url: 'https://lms.sastranidhi.org' },
+  { code: 'SVADHYA', name: 'Svādhyāya', base_url: 'https://svadhyaya.sastranidhi.org' },
+  { code: 'VISLESAKA', name: 'Viśleṣaka', base_url: 'https://vislesaka.sastranidhi.org' },
 ];
 
 // Permissions (starter set — extend as each application's needs grow)

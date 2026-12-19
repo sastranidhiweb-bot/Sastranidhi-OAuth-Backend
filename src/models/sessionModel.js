@@ -1,7 +1,8 @@
 // src/models/sessionModel.js
 const { UserSession, User } = require('../db/schemas');
 const { toObjectId, toPlain } = require('../utils/mongo');
-const { redisClient, SESSION_KEY_PREFIX } = require('../config/redis');
+const kvStore = require('../services/kvStore');
+const { SESSION_KEY_PREFIX } = require('../config/sessionStore');
 
 async function upsert({ sessionId, userId, ipAddress, deviceInfo, expiresAt }) {
   await UserSession.updateOne(
@@ -45,8 +46,8 @@ async function findById(sessionId) {
 }
 
 /** Deletes the live express-session entry itself, not just the MongoDB mirror — this is what actually forces the browser's next request to be unauthenticated. */
-async function deleteRedisSession(sessionId) {
-  await redisClient.del(`${SESSION_KEY_PREFIX}${sessionId}`);
+async function deleteLiveSession(sessionId) {
+  await kvStore.del(`${SESSION_KEY_PREFIX}${sessionId}`);
 }
 
-module.exports = { upsert, remove, listForUser, listAll, findById, deleteRedisSession };
+module.exports = { upsert, remove, listForUser, listAll, findById, deleteLiveSession };
