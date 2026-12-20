@@ -51,6 +51,17 @@ app.use(cookieParser());
 app.use(requestLogger);
 app.use(globalRateLimiter);
 
+// Behind Zoho's load balancer the app can see the request as plain http, and
+// express-session then silently refuses to set the Secure session cookie, so
+// nobody stays logged in. TLS is always terminated in front of us on Catalyst,
+// so treat those requests as https (also available via FORCE_HTTPS_PROXY=true).
+if (onCatalyst || process.env.FORCE_HTTPS_PROXY === 'true') {
+  app.use((req, res, next) => {
+    req.headers['x-forwarded-proto'] = 'https';
+    next();
+  });
+}
+
 // SSO session, stored in MongoDB. This is what makes "silent SSO" possible:
 // once a user has an authenticated session here, subsequent /oauth/authorize
 // requests from other child apps skip the login screen (module 2).
