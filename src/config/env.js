@@ -109,6 +109,9 @@ const env = {
     jwtSecret: process.env.ACADEMY_SSO_JWT_SECRET || null,
     cookieName: process.env.ACADEMY_SSO_COOKIE_NAME || 'token',
     cookieDomain: process.env.ACADEMY_SSO_COOKIE_DOMAIN || null,
+    // 'lax' (default, correct once login runs on a sastranidhi.org host) or 'none' (temporary, only while
+    // the auth server and website are on different sites). 'none' forces Secure.
+    cookieSameSite: (process.env.ACADEMY_SSO_COOKIE_SAMESITE || 'lax').toLowerCase(),
   },
 
   // Optional -- if EMAIL_TRANSPORT is unset or 'console', verification

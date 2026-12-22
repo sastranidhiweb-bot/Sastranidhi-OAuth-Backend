@@ -30,14 +30,17 @@ function enabled() {
 }
 
 function cookieOptions() {
+  const sameSite = env.academySso.cookieSameSite === 'none' ? 'none' : 'lax';
   return {
     domain: env.academySso.cookieDomain || undefined,
     path: '/',
     httpOnly: true,
-    secure: env.nodeEnv === 'production',
+    secure: env.nodeEnv === 'production' || sameSite === 'none',
     // Must be Lax, not Strict: TrainerCentral sends the learner back to the
     // bridge from its own domain, and Strict would drop the cookie on that hop.
-    sameSite: 'lax',
+    // 'none' is only for testing while this server is not on a sastranidhi.org
+    // host (a Lax cookie set by a cross-site request is dropped by browsers).
+    sameSite,
   };
 }
 
