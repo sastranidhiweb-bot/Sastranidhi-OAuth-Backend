@@ -15,6 +15,7 @@ const globalRateLimiter = require('./middleware/rateLimiter');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const routes = require('./routes');
+const metricsRoutes = require('./routes/metrics');
 
 const app = express();
 
@@ -23,6 +24,15 @@ const app = express();
 app.set('trust proxy', 1);
 
 app.use(helmet());
+
+// Public cross-origin beacons and their script need no session or CORS response.
+app.use('/metrics', (req, res, next) => {
+  if ((req.method === 'POST' && req.path === '/hit') ||
+      (req.method === 'GET' && req.path === '/tracker.js')) {
+    return metricsRoutes(req, res, next);
+  }
+  next();
+});
 
 // Zoho Catalyst AppSail adds its own CORS headers (configured in the console),
 // so the app must not add a second set there: browsers reject duplicates.

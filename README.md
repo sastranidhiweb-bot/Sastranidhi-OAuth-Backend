@@ -64,6 +64,25 @@ and wasn't verified.
   (not trusted from the access token), so revoking an admin's access takes
   effect on their very next request. `scripts/promote-admin.js` bootstraps
   the first admin, since the API itself requires one to already exist.
+- The portal dashboard at `/admin` uses the separate `/portal-admin/*`
+  session endpoints. They require both global `users.manage` and
+  `roles.manage` permissions on every request; the seeded `SUPER_ADMIN`
+  role includes both. Changes require an `Origin` matching
+  `FRONTEND_BASE_URL`, which must also be allowed by the deployment's
+  CORS configuration. Role and profile changes are recorded in the audit log.
+- Public website metrics use the `website_metrics` MongoDB collection.
+  `GET /metrics` returns aggregate hits, a per-site breakdown, the current
+  number of users, and the Śāstra, course and publication totals. Those three
+  come from Svādhyāya's public `GET /api/stats` (`SVADHYAYA_STATS_URL`, which
+  defaults to the deployed Svādhyāya backend), are cached for 60 seconds, keep
+  their last good values if it is unreachable, and are `null` until it has
+  answered once. `POST /metrics/hit` accepts a form-encoded
+  `event=visit` from the exact production origins in `routes/metrics.js`, or
+  `event=pravacana` from the main site. `GET /metrics/tracker.js` supplies
+  the page-load tracker. The tracker sends no cookies or visitor identifier;
+  it counts page loads, not unique visitors, and is subject to blocking and
+  public-endpoint abuse. The homepage polls the read endpoint every 10 seconds.
+  Hits start from zero and cannot recover historical traffic.
 - Google and Microsoft social login (`GET /auth/google`, `GET
   /auth/microsoft` + callbacks), with automatic account linking by
   verified email — a user who registered locally and later signs in with

@@ -10,6 +10,8 @@ const mfaRoutes = require('./mfa');
 const oauthRoutes = require('./oauth');
 const oidcRoutes = require('./oidc');
 const adminRoutes = require('./admin');
+const portalAdminRoutes = require('./portalAdmin');
+const metricsRoutes = require('./metrics');
 
 const router = express.Router();
 
@@ -23,5 +25,7 @@ router.use('/oauth', oauthRoutes);
 // /.well-known/openid-configuration path), so it's mounted at root.
 router.use('/', oidcRoutes);
 router.use('/admin', adminRoutes);
+router.use('/portal-admin', portalAdminRoutes);
+router.use('/metrics', metricsRoutes);
 
 module.exports = router;

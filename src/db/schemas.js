@@ -248,6 +248,21 @@ const kvEntrySchema = new Schema(
 // MongoDB deletes the document once expires_at has passed (sweeps about once a minute).
 kvEntrySchema.index({ expires_at: 1 }, { expireAfterSeconds: 0 });
 
+const websiteMetricsSchema = new Schema(
+  {
+    _id: { type: String },
+    hits: { type: Number, min: 0, default: 0 },
+    sources: {
+      sastranidhi: { type: Number, min: 0, default: 0 },
+      svadhyaya: { type: Number, min: 0, default: 0 },
+      vislesaka: { type: Number, min: 0, default: 0 },
+      pariprashna: { type: Number, min: 0, default: 0 },
+      pravacana: { type: Number, min: 0, default: 0 },
+    },
+  },
+  { collection: 'website_metrics', versionKey: false }
+);
+
 module.exports = {
   CASE_INSENSITIVE,
   User: mongoose.model('User', userSchema),
@@ -264,4 +279,5 @@ module.exports = {
   EmailVerification: mongoose.model('EmailVerification', emailVerificationSchema),
   PasswordReset: mongoose.model('PasswordReset', passwordResetSchema),
   KvEntry: mongoose.model('KvEntry', kvEntrySchema),
+  WebsiteMetrics: mongoose.model('WebsiteMetrics', websiteMetricsSchema),
 };

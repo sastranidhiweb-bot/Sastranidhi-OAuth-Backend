@@ -103,6 +103,10 @@ const env = {
     .map((s) => s.trim())
     .filter(Boolean),
 
+  // Public endpoint supplying the homepage's Śāstra, course and publication totals.
+  svadhyayaStatsUrl:
+    process.env.SVADHYAYA_STATS_URL || 'https://svadhya.development.catalystappsail.in/api/stats',
+
   // Optional -- the cookie the Academy (TrainerCentral) SSO bridge reads;
   // see services/academySsoCookie.js. Nothing is set while the secret is empty.
   academySso: {
