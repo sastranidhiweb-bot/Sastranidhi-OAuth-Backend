@@ -1,5 +1,7 @@
 # Sastranidhi OAuth Server (`sastranidhi-oauth`)
 
+For a Zoho deployment ZIP, see [deployment/README.md](deployment/README.md).
+
 Centralized OAuth2 / OpenID Connect Identity Provider for the Sastranidhi
 ecosystem (`auth.sastranidhi.org`). Issues tokens for four OAuth2 clients —
 Purāṇa Tilakam, the Vedic Digital Library, Paripraśna (the QA app), and
@@ -489,7 +491,7 @@ table for it.
 
 `express`, `helmet`, `cors`, `cookie-parser`, `express-session`,
 `express-rate-limit`, `mongoose`, `dotenv`,
-`winston`, `uuid`, `bcrypt`, `jsonwebtoken`, `passport`, `passport-local`,
+`winston`, `uuid`, `bcryptjs`, `jsonwebtoken`, `passport`, `passport-local`,
 `passport-google-oauth20`, `passport-oauth2` (used directly, hand-configured
 for Microsoft's v2.0 endpoints — see design notes). RS256 signing, JWK
 export, base32, and TOTP all use Node's built-in `crypto` module — no
@@ -624,3 +626,12 @@ you review or extend this.
   trip against a running server (no MySQL/Redis available in this
   sandbox), and JWKS verification against a real, freshly-issued token
   rather than a hand-inspected payload shape.
+# Donation payments
+
+The site stores Razorpay donations in this service's MongoDB `online_donations`
+collection. Configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and
+`RAZORPAY_WEBHOOK_SECRET` in the deployment. Configure a Razorpay webhook for
+`payment.captured` and `payment.failed` at `/donations/webhook`. The portal
+administrator dashboard displays donation history. Only confirmed captured
+payments are shown as paid; an unconfirmed checkout remains pending.
+

@@ -7,7 +7,7 @@
 // says "this email was verified, recently, by us" — there's no
 // `emailVerified: true` field anywhere the client could set to fake it.
 
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 
 const env = require('../config/env');

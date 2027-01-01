@@ -12,6 +12,7 @@ const oidcRoutes = require('./oidc');
 const adminRoutes = require('./admin');
 const portalAdminRoutes = require('./portalAdmin');
 const metricsRoutes = require('./metrics');
+const { router: donationsRouter } = require('./donations');
 
 const router = express.Router();
 
@@ -27,5 +28,6 @@ router.use('/', oidcRoutes);
 router.use('/admin', adminRoutes);
 router.use('/portal-admin', portalAdminRoutes);
 router.use('/metrics', metricsRoutes);
+router.use('/donations', donationsRouter);
 
 module.exports = router;

@@ -9,6 +9,7 @@ const roleModel = require('../models/roleModel');
 const applicationModel = require('../models/applicationModel');
 const permissionModel = require('../models/permissionModel');
 const auditLogModel = require('../models/auditLogModel');
+const { Donation } = require('./donations');
 
 const router = express.Router();
 
@@ -30,6 +31,12 @@ router.use(asyncHandler(async (req, res, next) => {
 }));
 
 router.get('/access', (req, res) => res.json({ allowed: true }));
+
+router.get('/donations', asyncHandler(async (req, res) => {
+  const page = Math.max(1, Math.min(1000000, parseInt(req.query.page, 10) || 1));
+  const rows = await Donation.find().sort({ createdAt: -1, _id: -1 }).skip((page - 1) * 50).limit(51).lean();
+  res.json({ donations: rows.slice(0, 50), hasMore: rows.length > 50 });
+}));
 
 router.get('/users', asyncHandler(async (req, res) => {
   const { rows, total, page, pageSize } = await userModel.listPaginated(req.query);

@@ -1,6 +1,6 @@
 // src/routes/auth.js
 const express = require('express');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const passport = require('../config/passport');
 
 const asyncHandler = require('../utils/asyncHandler');

@@ -1,6 +1,6 @@
 // src/services/passwordResetService.js
 
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const env = require('../config/env');
 const userModel = require('../models/userModel');
 const passwordResetModel = require('../models/passwordResetModel');

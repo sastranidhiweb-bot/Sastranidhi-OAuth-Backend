@@ -2,9 +2,9 @@
 //
 // Builds sastranidhi-oauth-deploy-catalyst.zip for Zoho Catalyst AppSail.
 //
-// The zip holds src/, package.json, production-only node_modules installed for
-// linux-x64 (bcrypt is a native module), keys/ and — if present — .env.production
-// renamed to .env. Your local .env is never included.
+// The zip holds src/, package.json, production-only node_modules (pure JavaScript,
+// no native binaries), keys/ and — if present — .env.production renamed to .env.
+// Your local .env is never included.
 //
 // The zip contains secrets (signing keys + .env). Do not share or commit it.
 //
@@ -54,21 +54,15 @@ if (fs.existsSync(prodEnv)) {
   console.log('[package] no .env.production found — set env vars in the AppSail console instead');
 }
 
-// --- dependencies for the Linux target ------------------------------------
-console.log('[package] installing production dependencies for linux-x64 ...');
-run('npm ci --omit=dev --ignore-scripts=false', stage, {
-  npm_config_target_platform: 'linux',
-  npm_config_target_arch: 'x64',
-  npm_config_target_libc: 'glibc',
-});
+// --- dependencies ----------------------------------------------------------
+console.log('[package] installing production dependencies ...');
+run('npm ci --omit=dev', stage);
 
-const bcryptBinary = path.join(stage, 'node_modules/bcrypt/lib/binding/napi-v3/bcrypt_lib.node');
-if (!fs.existsSync(bcryptBinary)) fail('bcrypt Linux binary missing — aborting.');
-// ELF magic number (0x7f 'E' 'L' 'F') proves it is not the Windows build.
-const magic = fs.readFileSync(bcryptBinary).subarray(0, 4);
-if (magic[0] !== 0x7f || magic.toString('latin1', 1, 4) !== 'ELF') {
-  fail('bcrypt binary is not a Linux ELF file — aborting.');
-}
+// A binary built on this machine would crash on AppSail ("invalid ELF header").
+const native = fs
+  .readdirSync(path.join(stage, 'node_modules'), { recursive: true })
+  .filter((f) => f.endsWith('.node'));
+if (native.length) fail(`native binaries found (${native.join(', ')}) — aborting.`);
 
 // --- zip -------------------------------------------------------------------
 // `tar -a` writes forward-slash paths; PowerShell Compress-Archive does not.

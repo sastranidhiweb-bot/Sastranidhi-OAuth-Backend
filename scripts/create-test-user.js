@@ -8,7 +8,7 @@
 //   node scripts/create-test-user.js [--email test@sastranidhi.org] [--username testuser] [--password '...']
 
 require('dotenv').config();
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 const db = require('../src/config/db');
 const env = require('../src/config/env');

@@ -13,7 +13,7 @@
 // doc's "OAuth Client Configuration" table, where Client ID == app code).
 
 require('dotenv').config();
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 
 const db = require('../src/config/db');

@@ -55,7 +55,7 @@ if (!onCatalyst || process.env.ENABLE_BACKEND_CORS === 'true') {
   );
 }
 
-app.use(express.json());
+app.use(express.json({ verify: (req, _res, buf) => { if (req.originalUrl.startsWith('/donations/webhook')) req.rawBody = buf; } }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(requestLogger);

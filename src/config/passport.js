@@ -3,7 +3,7 @@ const passport = require('passport');
 const LocalStrategy = require('passport-local').Strategy;
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const OAuth2Strategy = require('passport-oauth2');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 const env = require('./env');
 const logger = require('./logger');

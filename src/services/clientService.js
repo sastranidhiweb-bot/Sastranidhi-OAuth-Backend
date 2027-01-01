@@ -1,5 +1,5 @@
 // src/services/clientService.js
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const oauthClientModel = require('../models/oauthClientModel');
 const ApiError = require('../utils/ApiError');
 
